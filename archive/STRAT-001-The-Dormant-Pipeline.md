@@ -29,7 +29,7 @@ While the "Brain" and the "Library" (Infrastructure) are now 95% perfect, the **
 
 ## 🎯 Oracle's Recommendation
 **Pivot to Content**. 
-Stop hardening the infrastructure for a moment. The "Brain" is stable enough. The next high-priority objective should be **[[FEAT-001-Orderbook-Ingestion]]**. We need to prove the pipeline by getting one piece of data from the exchange to the database using the new "Check & Balance" squad.
+Stop hardening the infrastructure for a moment. The "Brain" is stable enough. The next high-priority objective should be `FEAT-001-Orderbook-Ingestion`. We need to prove the pipeline by getting one piece of data from the exchange to the database using the new "Check & Balance" squad.
 
 ---
 *Status: Awaiting User Acknowledgement*
