@@ -35,6 +35,8 @@ go.work
 go.work.sum
 __debug_bin
 *.test
+cmd/strategic-nexus/strategic-nexus
+**/logs/
 
 # Python
 __pycache__/
