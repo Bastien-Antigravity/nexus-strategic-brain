@@ -29,3 +29,8 @@ tags:
 
 ## Active Context
 - The Strategic Nexus is now structural coherent and standardized.
+
+## Wave 2: SoC Architecture Restructuring (2026-12-03)
+- **Clean Architecture Rings**: Added `src/models/decision.go` and `src/interfaces/contracts.go` (`Logger`, `DecisionStore`, `EvolutionRunner`, `CommandProcessor`) to decouple core orchestration from `src/store`, `src/evolution`, `src/rest`, and `src/telegram` adapters.
+- **Core & Bootstrap Separation**: Split `src/core/controller.go` into `src/core/{controller,persona_generator,memory_sync}.go`, extracted CLI dispatch to `cmd/strategic-nexus/cli.go`, slimmed `cmd/strategic-nexus/main.go`, and updated `Makefile` fail-fast `VERSION` from `VERSION.txt`.
+- **Verification**: Added `TestParseAntiBacklogAndPatterns` and `TestCreatePersona_WritesRoleMarkdown` (`src/core/controller_test.go`, 5 total tests); `go vet ./...`, `go test -race ./...`, `make build`, `GOWORK=off go build ./...`, and `validate-compliance obsidian-brain/01-Strategic-Nexus --strict-imports --strict-lean` (`ALL CLEAR`).

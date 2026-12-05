@@ -2,6 +2,8 @@ package core
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -85,6 +87,56 @@ func TestController_ProcessCommand_RunEvolution_DryRunParsing(t *testing.T) {
 	}
 	if mockEvol.lastPromptName != "CustomPrompt" {
 		t.Errorf("expected 'CustomPrompt', got %q", mockEvol.lastPromptName)
+	}
+}
+
+func TestParseAntiBacklogAndPatterns(t *testing.T) {
+	antiContent := `### 1. Monolithic Router File
+Must split large HTTP handlers into focused modules.
+
+---
+ignored footer`
+	items := parseAntiBacklog(antiContent)
+	if len(items) != 1 || items[0].ID != "ANTI-001" || items[0].Title != "Monolithic Router File" {
+		t.Fatalf("unexpected anti-backlog items: %+v", items)
+	}
+
+	patContent := `- **Cold-Path Validation**: Fail fast during startup before serving traffic.`
+	pats := parseStrategicPatterns(patContent)
+	if len(pats) != 1 || pats[0].ID != "PAT-001" || pats[0].Title != "Cold-Path Validation" {
+		t.Fatalf("unexpected strategic patterns: %+v", pats)
+	}
+}
+
+func TestCreatePersona_WritesRoleMarkdown(t *testing.T) {
+	tmpRoot := t.TempDir()
+	squadDir := filepath.Join(tmpRoot, "07-Core-KMS", "Role-Prompts", "03-Developer", "Squad")
+	workDir := filepath.Join(tmpRoot, "01-Strategic-Nexus")
+	if err := os.MkdirAll(squadDir, 0755); err != nil {
+		t.Fatalf("failed to create squad dir: %v", err)
+	}
+	if err := os.MkdirAll(workDir, 0755); err != nil {
+		t.Fatalf("failed to create work dir: %v", err)
+	}
+
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("Getwd failed: %v", err)
+	}
+	if err := os.Chdir(workDir); err != nil {
+		t.Fatalf("Chdir failed: %v", err)
+	}
+	defer func() { _ = os.Chdir(origWD) }()
+
+	ctrl := NewStrategicController(nil, &mockEvolutionPipeline{}, &dummyLogger{})
+	res, err := ctrl.CreatePersona(context.Background(), "audit-tester", "03", "Go testing")
+	if err != nil {
+		t.Fatalf("CreatePersona failed: %v", err)
+	}
+
+	outPath := filepath.Join(squadDir, "AuditTester.md")
+	if _, statErr := os.Stat(outPath); statErr != nil {
+		t.Fatalf("expected persona markdown at %s (res=%+v): %v", outPath, res, statErr)
 	}
 }
 

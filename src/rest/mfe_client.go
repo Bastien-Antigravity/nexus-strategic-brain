@@ -2,52 +2,57 @@ package rest
 
 // =============================================================================
 // ESSENTIAL PROCESS:
-// HTTP REST server listener for frontend Microfrontends to query status
-// and trigger evolution/planning events.
+// HTTP REST server adapter exposing /status and /command endpoints for frontend
+// OpenMFE widgets to query Strategic-Nexus status and dispatch strategic commands.
+// Failure Policy: Method/decode validation returns 4xx; bounded HTTP read/idle timeouts.
 //
 // DATA FLOW:
-// 1. Input:   HTTP POST/GET payloads on /status or /command.
-// 2. Logic:   Invokes ProcessCommand on StrategicController.
-// 3. Output:  JSON-serialized response returned to the HTTP socket.
+// 1. Input: HTTP POST/GET payloads on /status or /command.
+// 2. Logic: Decodes models.CommandPayload and invokes interfaces.CommandProcessor.
+// 3. Output: JSON-serialized response returned to the HTTP caller.
+//
+// KEY PARAMETERS:
+// - listenAddr: Explicitly configured HTTP bind address (host:port).
+// - controller: interfaces.CommandProcessor executing dispatched commands.
 // =============================================================================
 
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/Bastien-Antigravity/strategic-nexus/src/interfaces"
+	"github.com/Bastien-Antigravity/strategic-nexus/src/models"
 )
 
-type StrategicController interface {
-	ProcessCommand(ctx context.Context, command string, args []string) (map[string]interface{}, error)
-}
+// -----------------------------------------------------------------------------
 
-type Logger interface {
-	Info(format string, args ...interface{})
-	Warning(format string, args ...interface{})
-	Error(format string, args ...interface{})
-}
-
+// MFEClient wraps the HTTP REST server adapter for Strategic-Nexus.
 type MFEClient struct {
-	controller StrategicController
-	logger     Logger
-	port       int
+	controller interfaces.CommandProcessor
+	logger     interfaces.Logger
+	listenAddr string
 	server     *http.Server
 }
 
-func NewMFEClient(controller StrategicController, logger Logger, port int) *MFEClient {
+// -----------------------------------------------------------------------------
+
+// NewMFEClient constructs a REST adapter bound to an explicit listenAddr.
+func NewMFEClient(controller interfaces.CommandProcessor, logger interfaces.Logger, listenAddr string) *MFEClient {
 	return &MFEClient{
 		controller: controller,
 		logger:     logger,
-		port:       port,
+		listenAddr: listenAddr,
 	}
 }
 
+// -----------------------------------------------------------------------------
+
+// Start launches the HTTP REST server on the configured listenAddr.
 func (mfe *MFEClient) Start(ctx context.Context) error {
 	mux := http.NewServeMux()
 
-	// GET /status endpoint
 	mux.HandleFunc("/status", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -62,16 +67,12 @@ func (mfe *MFEClient) Start(ctx context.Context) error {
 		_ = json.NewEncoder(w).Encode(res)
 	})
 
-	// POST /command endpoint
 	mux.HandleFunc("/command", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		var payload struct {
-			Command string   `json:"command"`
-			Args    []string `json:"args"`
-		}
+		var payload models.CommandPayload
 		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -79,7 +80,6 @@ func (mfe *MFEClient) Start(ctx context.Context) error {
 
 		w.Header().Set("Content-Type", "application/json")
 
-		// Run via controller
 		res, err := mfe.controller.ProcessCommand(r.Context(), payload.Command, payload.Args)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
@@ -91,13 +91,15 @@ func (mfe *MFEClient) Start(ctx context.Context) error {
 	})
 
 	mfe.server = &http.Server{
-		Addr:    fmt.Sprintf("127.0.0.1:%d", mfe.port),
-		Handler: mux,
+		Addr:              mfe.listenAddr,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
-	mfe.logger.Info("MFEClient: Starting HTTP REST API portal on port %d...", mfe.port)
+	mfe.logger.Info("MFEClient: Starting HTTP REST API portal on %s...", mfe.listenAddr)
 
-	// Start server in background goroutine
 	go func() {
 		if err := mfe.server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			mfe.logger.Error("MFEClient: Server failed: %v", err)
@@ -107,6 +109,9 @@ func (mfe *MFEClient) Start(ctx context.Context) error {
 	return nil
 }
 
+// -----------------------------------------------------------------------------
+
+// Stop gracefully shuts down the HTTP server within a bounded 3s timeout.
 func (mfe *MFEClient) Stop(ctx context.Context) error {
 	if mfe.server != nil {
 		shutdownCtx, cancel := context.WithTimeout(ctx, 3*time.Second)

@@ -1,13 +1,14 @@
 .PHONY: version build test run clean help
 
-VERSION := $(shell cat VERSION.txt 2>/dev/null || echo "0.0.1")
+VERSION := $(strip $(shell cat VERSION.txt 2>/dev/null))
+$(if $(VERSION),,$(error VERSION.txt is missing or empty))
 
 version:
 	@echo $(VERSION)
 
 build:
 	@echo "Building strategic-nexus binary (v$(VERSION))..."
-	@go build -o bin/strategic-nexus ./cmd/strategic-nexus
+	@go build -ldflags="-X main.buildVersion=$(VERSION)" -o bin/strategic-nexus ./cmd/strategic-nexus
 
 test:
 	@echo "Running tests in 01-Strategic-Nexus..."

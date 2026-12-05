@@ -7,8 +7,12 @@ package store
 //
 // DATA FLOW:
 // 1. Input: Database connection credentials (host, port, user, password).
-// 2. Logic: Checks/creates obsidiandb, runs migrations for strategic tables.
+// 2. Logic: Checks/creates target database, runs migrations for strategic tables.
 // 3. Output: Exposed connection pool and thread-safe CRUD methods.
+//
+// KEY PARAMETERS:
+// - Schema: PostgreSQL schema namespace ("01-Strategic-Nexus").
+// - Pool: pgxpool.Pool bound to configured database endpoint.
 // =============================================================================
 
 import (
@@ -18,23 +22,23 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Bastien-Antigravity/strategic-nexus/src/interfaces"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// -----------------------------------------------------------------------------
 
 type DBManager struct {
 	Pool   *pgxpool.Pool
 	Schema string
-	logger Logger
+	logger interfaces.Logger
 	mu     sync.Mutex
 }
 
-type Logger interface {
-	Info(format string, args ...interface{})
-	Warning(format string, args ...interface{})
-	Error(format string, args ...interface{})
-}
+// -----------------------------------------------------------------------------
 
-func NewDBManager(host string, port int, user, password, dbName string, logger Logger) (*DBManager, error) {
+func NewDBManager(host string, port int, user, password, dbName string, logger interfaces.Logger) (*DBManager, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 

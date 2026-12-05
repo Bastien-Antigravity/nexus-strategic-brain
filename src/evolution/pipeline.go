@@ -9,6 +9,10 @@ package evolution
 // 1. Input: Prompt name, markdown instructions, failed trace logs.
 // 2. Logic: Uses Gemini API to mutate prompt text; scores candidate fitness in parallel.
 // 3. Output: Writes proposed drafts to Pending/ and logs outcomes in PostgreSQL.
+//
+// KEY PARAMETERS:
+// - apiKey: Gemini API credential for MutatePrompt and EvaluateFitness.
+// - db: interfaces.DecisionStore recording accepted skill proposals.
 // =============================================================================
 
 import (
@@ -20,27 +24,23 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Bastien-Antigravity/strategic-nexus/src/interfaces"
+
 	"github.com/google/generative-ai-go/genai"
 	"google.golang.org/api/option"
 )
 
-type DBManager interface {
-	ProposeSkill(ctx context.Context, skillName, proposedRules, sourceTraceID string) error
-}
-
-type Logger interface {
-	Info(format string, args ...interface{})
-	Warning(format string, args ...interface{})
-	Error(format string, args ...interface{})
-}
+// -----------------------------------------------------------------------------
 
 type EvolutionPipeline struct {
-	db     DBManager
-	logger Logger
+	db     interfaces.DecisionStore
+	logger interfaces.Logger
 	apiKey string
 }
 
-func NewEvolutionPipeline(db DBManager, logger Logger, apiKey string) *EvolutionPipeline {
+// -----------------------------------------------------------------------------
+
+func NewEvolutionPipeline(db interfaces.DecisionStore, logger interfaces.Logger, apiKey string) *EvolutionPipeline {
 	return &EvolutionPipeline{
 		db:     db,
 		logger: logger,
