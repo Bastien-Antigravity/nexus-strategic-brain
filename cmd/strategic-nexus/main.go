@@ -104,7 +104,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	_, appLogger := unilog.Init("strategic-nexus", appConfig.Profile, "no_lock", "INFO", false, &unilog_config.DistConfig{Config: appConfig.Config})
+	_, appLogger := unilog.Init("strategic-nexus", appConfig.Profile, "async", "INFO", false, &unilog_config.DistConfig{Config: appConfig.Config})
 	defer appLogger.Close()
 
 	appConfig.Logger = appLogger
