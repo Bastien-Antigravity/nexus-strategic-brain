@@ -3,8 +3,8 @@ module github.com/Bastien-Antigravity/strategic-nexus
 go 1.25.8
 
 require (
-	github.com/Bastien-Antigravity/microservice-toolbox v0.0.2-0.20261222184634-188e27aa8bed
-	github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261222184703-130b81d21e31
+	github.com/Bastien-Antigravity/microservice-toolbox v0.0.2-0.20261222185539-2dbdea91e17d
+	github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261222185606-18f8cfb58916
 	github.com/google/generative-ai-go v0.19.0
 	github.com/jackc/pgx/v5 v5.5.5
 	google.golang.org/api v0.186.0
@@ -19,7 +19,7 @@ require (
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	cloud.google.com/go/longrunning v0.5.7 // indirect
 	github.com/Bastien-Antigravity/distributed-config v0.0.2-0.20261220205633-fe9d40f37a24 // indirect
-	github.com/Bastien-Antigravity/flexible-logger v0.0.2-0.20261222184606-efc09a78d67d // indirect
+	github.com/Bastien-Antigravity/flexible-logger v0.0.2-0.20261222185519-6d2067220500 // indirect
 	github.com/Bastien-Antigravity/safe-socket v0.0.2-0.20261220140017-d3c537d7b719 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/colega/zeropool v0.0.0-20230505084239-6fb4a4f75381 // indirect
