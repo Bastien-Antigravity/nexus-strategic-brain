@@ -3,7 +3,7 @@ module github.com/Bastien-Antigravity/strategic-nexus
 go 1.26.12
 
 require (
-	github.com/Bastien-Antigravity/microservice-toolbox v0.0.2-0.20261229082710-5441055d5374
+	github.com/Bastien-Antigravity/microservice-toolbox v0.0.2-0.20261229094730-e6c18e3f9945
 	github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261229082825-899cf77e163b
 	github.com/google/generative-ai-go v0.19.0
 	github.com/jackc/pgx/v5 v5.5.5
