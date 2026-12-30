@@ -21,8 +21,8 @@ github.com/Bastien-Antigravity/microservice-toolbox v0.0.2-0.20261230171355-72f0
 github.com/Bastien-Antigravity/microservice-toolbox v0.0.2-0.20261230171355-72f0c80aac0f/go.mod h1:1NjD7o2SQSAyYbp8TNFmAJgEhf5p6lm2maoAizMRAPA=
 github.com/Bastien-Antigravity/safe-socket v0.0.2-0.20261229081329-9128ccc48bf3 h1:3T6ZwQrugMaGLRWOX9GFcve5k4U8hb5WBVsfU0weCgM=
 github.com/Bastien-Antigravity/safe-socket v0.0.2-0.20261229081329-9128ccc48bf3/go.mod h1:DwZEzEjmsEpAHX47YyNwCQscDhMDANpMQudSUAV/j1Y=
-github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261229125856-6675d86c0089 h1:VQgXkjBfgdCodhXpm3Ry8ZsS64FT1lGzR3rg2emW9uY=
-github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261229125856-6675d86c0089/go.mod h1:HU5NAikLIAgTdSPn+L0jInfwQ5pK0lRGmwwiRhd6VqU=
+github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261230180715-d3b350ab5d46 h1:qdanxCAavT12YMIwoMxhvzum8UR5PA3KOdF0GT7LH+8=
+github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261230180715-d3b350ab5d46/go.mod h1:BA49Papcf5rmtFqb5jp7NkM7yFuhIE/AZ+FxYe56VXg=
 github.com/BurntSushi/toml v0.3.1/go.mod h1:xHWCNGjB5oqiDr8zfno3MHue2Ht5sIBksp03qcyfWMU=
 github.com/census-instrumentation/opencensus-proto v0.2.1/go.mod h1:f6KPmirojxKA12rnyqOA5BBL4O983OfeGPqjHWSTneU=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=

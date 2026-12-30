@@ -4,7 +4,7 @@ go 1.26.12
 
 require (
 	github.com/Bastien-Antigravity/microservice-toolbox v0.0.2-0.20261230171355-72f0c80aac0f
-	github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261229125856-6675d86c0089
+	github.com/Bastien-Antigravity/universal-logger v0.0.2-0.20261230180715-d3b350ab5d46
 	github.com/google/generative-ai-go v0.19.0
 	github.com/jackc/pgx/v5 v5.5.5
 	google.golang.org/api v0.186.0
